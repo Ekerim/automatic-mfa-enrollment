@@ -61,7 +61,13 @@ RHEL based distros:
     ... etc ...
     ```
     `pam_google_authenticator.so` is what triggers the use of MFA at login.
-    `nullok` is required to allow that first unenrolled login that lets users enroll, but also facilitates the `optional-mfa` functionality
+    `nullok` is required to allow that first unenrolled login that lets users enroll, but also facilitates the `optional-mfa` functionality.
+    
+    If you compile Google Authenticator from source and install it in the default prefix (/usr/local), you need to specify the full path to `pam_google_authenticator.so` in the above config.
+    ```sh
+    # Use MFA if enrolled (pam_google_authenticator.so) but also allow unenrolled users to log in (nullok)
+    auth       required     /usr/local/lib/security/pam_google_authenticator.so nullok try_first_pass
+    ```
 6. Add a file, `/etc/ssh/sshd_config.d/10-mfa-split.conf`, with the following content.
     ```sh
     UsePAM yes
@@ -193,7 +199,11 @@ This is not a limitation of the auto-enrollment script but rather with how Thinl
 Microsoft Authenticator has issues with the default format of libqrencode, but works with `UTF8_INVERSE` output format.
 `google-authenticator` supports this format in version 1.11 and above.
 `google-authenticator-libpam` can easily be compiled for older distributions by cloning 
-`https://github.com/google/google-authenticator-libpam.git` and checking out tag 1.11 or newer. Just make sure to have a relatively new `libqrencode`. The procedure has been tested with `qrencode-devel-4.1.1-1.el9.x86_64` on Rocky Linux 9.5.
+`https://github.com/google/google-authenticator-libpam.git` and checking out tag 1.11 or newer. Just make sure to have a relatively new `libqrencode`.
+
+Compilation instructions can be found at `https://github.com/google/google-authenticator-libpam`.
+
+The procedure has been tested with `qrencode-devel-4.1.1-1.el9.x86_64` on Rocky Linux 9.5.
 
 ## Contributing
 Issues and pull requests are welcome; describe your environment and how you verified changes.
